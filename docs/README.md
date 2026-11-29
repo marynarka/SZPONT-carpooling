@@ -1,4 +1,4 @@
-# Drzewo dokumentacjiprojektu
+# Drzewo dokumentacji projektu
 
 ```text
 SZPONT-carpooling/
