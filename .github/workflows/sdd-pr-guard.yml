@@ -1,0 +1,45 @@
+name: SDD & Jira PR Guard
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+jobs:
+  validate-sdd-and-jira-title:
+    name: SDD Guard / PR Title & Open Questions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate PR title (Conventional Commits + PT2026SZRS key)
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! echo "$PR_TITLE" | grep -qE '^(feat|fix|docs|test|refactor|perf|chore|style)(\([a-zA-Z0-9._/-]+\))?!?: PT2026SZRS-[0-9]+ .+'; then
+            echo "BŁĄD: Tytuł PR musi spełniać format '<typ>(<zakres>): PT2026SZRS-<nr> <opis>'"
+            echo "Aktualny tytuł: $PR_TITLE"
+            exit 1
+          fi
+
+      - name: Block open questions [?] in approved specs
+        run: |
+          python3 - <<'EOF'
+          import pathlib, re, sys
+
+          approved_re = re.compile(r"\|\s*Status\s*\|\s*(Zatwierdzona|W realizacji|Zrealizowana)\s*\|")
+          errors = []
+          for path in sorted(pathlib.Path("specs").glob("E*/*.md")):
+              if path.name.endswith(".plan.md"):
+                  continue
+              text = path.read_text(encoding="utf-8")
+              if approved_re.search(text) and "[?]" in text:
+                  errors.append(str(path))
+
+          if errors:
+              print("BŁĄD: Zatwierdzone specyfikacje nadal zawierają otwarte pytania [?]:")
+              for err in errors:
+                  print(f" - {err}")
+              sys.exit(1)
+          print("OK: Brak otwartych pytań [?] w zatwierdzonych specyfikacjach.")
+          EOF
