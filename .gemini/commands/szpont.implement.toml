@@ -1,0 +1,9 @@
+description = "Etap 4 SDD: implementuje wskazaną historyjkę lub zadania razem z testami."
+
+prompt = """
+Argumenty od użytkownika: {{args}}
+
+1. Przeczytaj `AGENTS.md` i `.specify/memory/constitution.md`.
+2. Przeczytaj `docs/05-procesowa/agenci/etap-4-implement.md` i wykonaj go w całości dla podanych argumentów, zaczynając od warunków wejścia.
+3. Jeżeli nie podano numeru funkcji `F-<nn>`, zapytaj o niego.
+"""
